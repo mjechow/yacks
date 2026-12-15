@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.8.0](https://github.com/mjechow/yacks/compare/5.7.0...5.8.0) (2026-12-15)
+
+
+### Features
+
+* **fragments:** enable ROCm/KFD (HSA_AMD) alongside Vulkan ([84f2347](https://github.com/mjechow/yacks/commit/84f2347f74f0c4ac6c02a28f4e6c82fddf4e74f9))
+
 ## [5.7.0](https://github.com/mjechow/yacks/compare/5.6.0...5.7.0) (2026-11-18)
 
 
