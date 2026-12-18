@@ -142,22 +142,28 @@ To reduce build time and kernel footprint, the following are disabled:
 | Wireless | WiFi stack, NFC, WiMAX, hamradio, CAN, ISDN |
 | Legacy buses | PCMCIA, FireWire, InfiniBand, parallel port, floppy |
 | Legacy storage | All PATA/IDE drivers; unused SATA add-in controllers (Promise, SIL, NV, VIA, ULI, MV…) |
-| NICs | ~60 unused vendors; enterprise cards (Chelsio, Broadcom bnx2x); ~30 legacy USB network adapters |
-| Storage HBAs | All SCSI HBA drivers (Fibre Channel, SAS, iSCSI); FCoE stack; Arcmsr, SYM53C8XX |
+| NICs | ~60 unused vendors; enterprise cards (Chelsio, Broadcom bnx2x); ~30 legacy USB network adapters; DSA switch chips, WAN cards, cellular modems (WWAN), PoE controllers |
+| Storage HBAs | All SCSI HBA drivers (Fibre Channel, SAS, iSCSI); FCoE stack; Arcmsr, SYM53C8XX; SCSI target |
 | Filesystems | XFS, ReiserFS, JFS, NILFS2, EROFS, OCFS2, GFS2, Ceph, OrangeFS, AFS, 9P, Coda, HFS/HFS+, Minix, ROMFS, CRAMFS, UFS, NFS (client and server), ksmbd |
 | Network storage | NVMe/TCP, NVMe target |
-| Protocols | IPX, X.25, DECnet, ATM, TIPC, DCCP, RDS, SCTP, L2TP, WireGuard, OpenVPN offload, PPTP and IPsec (VPN handled by Fritz!Box router), RxRPC, kernel TLS, KCM, vsock, MCTP, Phonet, LAPB, LLC2, IEEE 802.15.4, B.A.T.M.A.N., Open vSwitch; GSM mux, HDLC and SLIP line disciplines |
-| Virtualisation | Xen and Hyper-V guest support, staging drivers |
-| Media | TV tuners, DVB, radio, SDR, IR remote controls — UVC webcam kept |
+| Protocols | IPX, X.25, DECnet, ATM, TIPC, DCCP, RDS, SCTP, L2TP, WireGuard, OpenVPN offload, PPTP and IPsec (VPN handled by Fritz!Box router), RxRPC, kernel TLS, KCM, vsock, MCTP, Phonet, LAPB, LLC2, IEEE 802.15.4, B.A.T.M.A.N., Open vSwitch, IPVS; GSM mux, HDLC and SLIP line disciplines |
+| Virtualisation | Xen and Hyper-V guest support, vDPA, staging drivers |
+| Media | TV tuners, DVB, radio, SDR, IR remote controls, raw camera sensors — UVC webcam kept |
 | Input | Touchscreen, tablet/pen, the whole joystick/gamepad subsystem (`INPUT_JOYSTICK`, joydev, XInput) and the HID gamepad drivers (PlayStation, Steam, Sony, Nintendo, Microsoft, Thrustmaster, Saitek, …) plus Logitech force-feedback; laptop touchpad drivers (ALPS, Elan, Synaptics, Cypress, TrackPoint, FocalTech). `HID_LOGITECH` itself stays enabled — `HID_LOGITECH_DJ` (Logi Bolt receiver) depends on it |
 | Crypto HW | Non-AMD accelerators: Intel QAT, Marvell/Cavium NITROX+ZIP, VIA Padlock, Atmel secure elements |
 | Platform | ChromeOS, Surface, Mellanox platform drivers; laptop PCIe card readers (Realtek, Alcor) |
 | Industrial / embedded | IIO (sensors), MTD (flash), I3C, GNSS/GPS, CXL, DCA, Greybus, COMEDI, HSI |
 | Accessibility | Braille console, Speakup screen reader |
-| Sound | The whole HDA stack and all of ASoC (`SND_SOC`) — every audio device here is USB, so HDMI/DP display audio, Intel SOF/AVS and AMD ACP all go with one symbol. Drops sound modules from 629 to 105 |
-| Storage | MMC/SD stack — the card readers are USB mass storage |
-| Misc | Hardware watchdog, NTB, FPGA |
+| Sound | The whole HDA stack and all of ASoC (`SND_SOC`) — every audio device here is USB, so HDMI/DP display audio, Intel SOF/AVS and AMD ACP all go with one symbol. Drops sound modules from 629 to 105. PCI sound cards are off as well |
+| Storage | MMC/SD and Memory Stick — the card readers are USB mass storage |
+| USB | Gadget mode (this PC acting as a USB device) |
+| Misc | Hardware watchdog, NTB, FPGA, PMBus sensors, gameport, in-kernel headers (`IKHEADERS`) |
 <!-- pyml enable line-length -->
+
+Drivers for devices that are only plugged in now and then stay on, even when no
+module is loaded: printer, USB serial (Arduino, CH341, CP210x, FTDI), USB storage
+and phone tethering. Check these before removing a driver because `lsmod` does not
+list it.
 
 ## Config Fragments
 
