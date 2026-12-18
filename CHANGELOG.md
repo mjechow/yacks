@@ -1,5 +1,13 @@
 # Changelog
 
+## [5.9.0](https://github.com/mjechow/yacks/compare/5.8.0...5.9.0) (2026-12-18)
+
+
+### Features
+
+* **fragments:** disable unused network protocols and storage services ([942f037](https://github.com/mjechow/yacks/commit/942f03749be5edbaa3dcaf3976a54fd861ecc242))
+* **hardening:** disable unused interfaces exposed to local users ([f0cd72b](https://github.com/mjechow/yacks/commit/f0cd72be5824303c767b40d4eaa5cacd6ad7e527))
+
 ## [5.8.0](https://github.com/mjechow/yacks/compare/5.7.0...5.8.0) (2026-12-15)
 
 
