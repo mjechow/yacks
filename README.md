@@ -146,13 +146,13 @@ To reduce build time and kernel footprint, the following are disabled:
 | Storage HBAs | All SCSI HBA drivers (Fibre Channel, SAS, iSCSI); FCoE stack; Arcmsr, SYM53C8XX; SCSI target |
 | Filesystems | XFS, ReiserFS, JFS, NILFS2, EROFS, OCFS2, GFS2, Ceph, OrangeFS, AFS, 9P, Coda, HFS/HFS+, Minix, ROMFS, CRAMFS, UFS, NFS (client and server), ksmbd |
 | Network storage | NVMe/TCP, NVMe target |
-| Protocols | IPX, X.25, DECnet, ATM, TIPC, DCCP, RDS, SCTP, L2TP, WireGuard, OpenVPN offload, PPTP and IPsec (VPN handled by Fritz!Box router), RxRPC, kernel TLS, KCM, vsock, MCTP, Phonet, LAPB, LLC2, IEEE 802.15.4, B.A.T.M.A.N., Open vSwitch, IPVS; GSM mux, HDLC and SLIP line disciplines |
+| Protocols | IPX, X.25, DECnet, ATM, TIPC, DCCP, RDS, SCTP, L2TP, WireGuard, OpenVPN offload, PPTP and IPsec (VPN handled by Fritz!Box router), RxRPC, kernel TLS, KCM, vsock, MCTP, Phonet, LAPB, LLC2, IEEE 802.15.4, B.A.T.M.A.N., Open vSwitch, IPVS, ipset, legacy ebtables, 6LoWPAN; GSM mux, HDLC and SLIP line disciplines |
 | Virtualisation | Xen and Hyper-V guest support, vDPA, staging drivers |
 | Media | TV tuners, DVB, radio, SDR, IR remote controls, raw camera sensors — UVC webcam kept |
 | Input | Touchscreen, tablet/pen, the whole joystick/gamepad subsystem (`INPUT_JOYSTICK`, joydev, XInput) and the HID gamepad drivers (PlayStation, Steam, Sony, Nintendo, Microsoft, Thrustmaster, Saitek, …) plus Logitech force-feedback; laptop touchpad drivers (ALPS, Elan, Synaptics, Cypress, TrackPoint, FocalTech). `HID_LOGITECH` itself stays enabled — `HID_LOGITECH_DJ` (Logi Bolt receiver) depends on it |
 | Crypto HW | Non-AMD accelerators: Intel QAT, Marvell/Cavium NITROX+ZIP, VIA Padlock, Atmel secure elements |
-| Platform | ChromeOS, Surface, Mellanox platform drivers; laptop PCIe card readers (Realtek, Alcor) |
-| Industrial / embedded | IIO (sensors), MTD (flash), I3C, GNSS/GPS, CXL, DCA, Greybus, COMEDI, HSI |
+| Platform | ChromeOS, Surface, Mellanox and Dell platform drivers; laptop PCIe card readers (Realtek, Alcor) |
+| Industrial / embedded | IIO (sensors), MTD (flash), I3C, GNSS/GPS, CXL, DCA, Greybus, COMEDI, HSI, SPI, PWM, serial device bus, small LCD panels, UIO, GPIB, IPMI |
 | Accessibility | Braille console, Speakup screen reader |
 | Sound | The whole HDA stack and all of ASoC (`SND_SOC`) — every audio device here is USB, so HDMI/DP display audio, Intel SOF/AVS and AMD ACP all go with one symbol. Drops sound modules from 629 to 105. PCI sound cards are off as well |
 | Storage | MMC/SD and Memory Stick — the card readers are USB mass storage |
