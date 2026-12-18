@@ -146,7 +146,7 @@ To reduce build time and kernel footprint, the following are disabled:
 | Storage HBAs | All SCSI HBA drivers (Fibre Channel, SAS, iSCSI); FCoE stack; Arcmsr, SYM53C8XX |
 | Filesystems | XFS, ReiserFS, JFS, NILFS2, EROFS, OCFS2, GFS2, Ceph, OrangeFS, AFS, 9P, Coda, HFS/HFS+, Minix, ROMFS, CRAMFS, UFS, NFS (client and server), ksmbd |
 | Network storage | NVMe/TCP, NVMe target |
-| Protocols | IPX, X.25, DECnet, ATM, TIPC, DCCP, RDS, SCTP, L2TP, WireGuard, OpenVPN offload and PPTP (VPN handled by Fritz!Box router), MCTP, Phonet, LAPB, LLC2, IEEE 802.15.4, B.A.T.M.A.N., Open vSwitch; GSM mux, HDLC and SLIP line disciplines |
+| Protocols | IPX, X.25, DECnet, ATM, TIPC, DCCP, RDS, SCTP, L2TP, WireGuard, OpenVPN offload, PPTP and IPsec (VPN handled by Fritz!Box router), RxRPC, kernel TLS, KCM, vsock, MCTP, Phonet, LAPB, LLC2, IEEE 802.15.4, B.A.T.M.A.N., Open vSwitch; GSM mux, HDLC and SLIP line disciplines |
 | Virtualisation | Xen and Hyper-V guest support, staging drivers |
 | Media | TV tuners, DVB, radio, SDR, IR remote controls — UVC webcam kept |
 | Input | Touchscreen, tablet/pen, the whole joystick/gamepad subsystem (`INPUT_JOYSTICK`, joydev, XInput) and the HID gamepad drivers (PlayStation, Steam, Sony, Nintendo, Microsoft, Thrustmaster, Saitek, …) plus Logitech force-feedback; laptop touchpad drivers (ALPS, Elan, Synaptics, Cypress, TrackPoint, FocalTech). `HID_LOGITECH` itself stays enabled — `HID_LOGITECH_DJ` (Logi Bolt receiver) depends on it |
@@ -176,7 +176,7 @@ related options so only the relevant files need to change when hardware changes.
 | `network-realtek.config` | RTL8125 2.5GbE, Bluetooth; disables WiFi, all other NIC vendors, Fujitsu Extended Socket, legacy USB network adapters; BBR/FQ/Cake |
 | `storage.config` | NVMe, SATA, SCSI, filesystems; disables PATA, unused SATA controllers, exotic FS, NFS, ksmbd, NVMe/TCP, NVMe target, enterprise HBA/FCoE |
 | `hardware-desktop.config` | USB, HID, SD card readers, UVC webcam, watchdog off, no-AMD crypto accelerators; disables laptop touchpad drivers, PCIe card readers, Fujitsu laptop/tablet platform drivers |
-| `hardening.config` | Hardening beyond the Ubuntu baseline: `BUG_ON_DATA_CORRUPTION`, `IO_STRICT_DEVMEM`, no slab merging, no vsyscall page |
+| `hardening.config` | Hardening beyond the Ubuntu baseline: `BUG_ON_DATA_CORRUPTION`, `IO_STRICT_DEVMEM`, no slab merging, no vsyscall page; disables unused interfaces exposed to local users (kernel TLS, IPsec, RxRPC, AF_ALG AEAD/RNG, KCM, vsock) |
 <!-- pyml enable line-length -->
 
 ## Patches
@@ -350,6 +350,17 @@ CI. A compile catches more in a file this size than `clang-tidy` would.
     every bitfield, forces `MODVERSIONS` and breaks forensics tools such as
     Volatility.
   - `LATENT_ENTROPY` targets entropy-starved embedded systems.
+- **Unused kernel interfaces:** off when nothing on this machine uses them and a
+  local user can reach them — each one is attack surface without a benefit.
+  - Kernel TLS: TLS libraries encrypt in userspace, and the RTL8125 has no TLS
+    offload. Needed for `xprtsec=tls` NFS mounts, NVMe/TCP with TLS or a web
+    server that uses `sendfile` over TLS.
+  - IPsec and RxRPC: the Fritz!Box router handles the VPN, and AFS is off.
+  - `AF_ALG` AEAD and RNG: `CRYPTO_USER_API_HASH` and `CRYPTO_USER_API_SKCIPHER`
+    stay on because Bluetooth uses them.
+  - `VSOCKETS`: needed only for host-guest sockets of virtual machines.
+  - Kept on: `IO_URING` (VS Code, Discord), `USER_NS` (Flatpak, Steam) and `QRTR`
+    (ModemManager).
 - **3D V-Cache mode:** left at the `frequency` default. `cache` mode parks the
   non-V-Cache CCD and suits games better, but this machine games less than 10 %
   of the time. Switching is a runtime concern
