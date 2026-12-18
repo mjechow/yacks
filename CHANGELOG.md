@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.11.0](https://github.com/mjechow/yacks/compare/5.10.0...5.11.0) (2026-12-18)
+
+
+### Features
+
+* **fragments:** drop embedded buses and more unused drivers ([cca5636](https://github.com/mjechow/yacks/commit/cca5636d76e6d2da00f12e9aee71419161e432a1))
+
 ## [5.10.0](https://github.com/mjechow/yacks/compare/5.9.0...5.10.0) (2026-12-18)
 
 
