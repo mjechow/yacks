@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.10.0](https://github.com/mjechow/yacks/compare/5.9.0...5.10.0) (2026-12-18)
+
+
+### Features
+
+* **fragments:** drop drivers for hardware this machine does not have ([7f28207](https://github.com/mjechow/yacks/commit/7f28207f9dca736c7937b60ee259e1a408f272a1))
+
 ## [5.9.0](https://github.com/mjechow/yacks/compare/5.8.0...5.9.0) (2026-12-18)
 
 
