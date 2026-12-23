@@ -79,7 +79,6 @@ usage() {
   printf "  -c, --clean      Archive debs to old/, reset kernel source\n"
   printf "  -l, --list       List all installed kernels\n"
   printf "  -p, --purge-old  Remove old installed kernels (keeps newest 2 + distro)\n"
-  printf "  -t, --tools      Build and install cpupower (requires sudo)\n"
   printf "  -h, --help       Show this help\n"
   printf "\n  (no option)    Full kernel build\n"
 }
@@ -88,9 +87,8 @@ case "${1:-}" in
   -c) set -- "--clean" ;;
   -l) set -- "--list" ;;
   -p) set -- "--purge-old" ;;
-  -t) set -- "--tools" ;;
   -h) set -- "--help" ;;
-  --clean | --list | --purge-old | --tools | --help) ;;
+  --clean | --list | --purge-old | --help) ;;
   --* | -* | ?*) printf "ERROR: Unknown option: %s\n\n" "${1}" >&2; usage >&2; exit 1 ;;
 esac
 
@@ -140,16 +138,6 @@ if [[ "${1:-}" == "--purge-old" ]]; then
   { dpkg -l "linux-image-*-${lb}*" 2>/dev/null || true; } | awk '/^ii/{print $2}' | sort -V | head -n -2 \
     | sed -n 'p;s/linux-image-/linux-headers-/p' | xargs -r sudo apt-get purge -y
   sudo apt-get autoremove -y && success "Done."; exit 0
-fi
-
-# --- Tools mode: build and install cpupower from kernel source ---------------
-if [[ "${1:-}" == "--tools" ]]; then
-  cd "$SCRIPT_DIR/$KERNEL_SRC_DIR"
-  make -j"$N_PROC" -C tools/power/cpupower
-  sudo make -C tools/power/cpupower install
-  sudo ldconfig
-  success "cpupower installed."
-  exit 0
 fi
 
 # --- Sanity checks -----------------------------------------------------------
