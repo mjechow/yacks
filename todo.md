@@ -90,8 +90,6 @@ mapping, and both monitors here are DisplayPort. Cosmetic, no action.
   lifetime for freed data, against 1–3% on alloc-heavy work
 - `page_alloc.shuffle=1` — the kernel help calls the security gain incidental and
   warns of a cost on platforms without a memory-side cache, which this one lacks
-- Re-applying patches after `--clean` and before `--tools` — no patch touches
-  `tools/`; the build path applies them before every build
 - Sysctl tightening (`dmesg_restrict=1`, `kptr_restrict=2`,
   `kexec_load_disabled=1`) — `mirko` is in `adm`, so `journalctl -k` shows the
   kernel log regardless; `kptr_restrict=1` already hides pointers from non-root;
