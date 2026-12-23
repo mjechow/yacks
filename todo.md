@@ -78,10 +78,8 @@ mapping, and both monitors here are DisplayPort. Cosmetic, no action.
 - Secure Boot / MOK enrollment — no BitLocker, stationary desktop, no threat model
   that SB addresses. See README decisions section.
 - Lockdown enforcement (`lockdown=integrity`) — without Secure Boot an attacker
-  with root reboots into an unlocked kernel; breaks `/dev/mem`, kexec, hibernation
+  with root reboots into an unlocked kernel; breaks `/dev/mem`, hibernation
 - `CONFIG_STATIC_USERMODEHELPER=y` — high breakage risk on a desktop
-- Disabling `KEXEC`/`KEXEC_FILE` — conflicts with the active `crashkernel=` kdump
-  setup in the current cmdline
 - GCC plugins (`KSTACK_ERASE`, `RANDSTRUCT`, `LATENT_ENTROPY`) — no gain worth the
   cost here. See README decisions section.
 - `debugfs=off` — `/sys/kernel/debug` is already root-only (mode 700), and
@@ -90,8 +88,6 @@ mapping, and both monitors here are DisplayPort. Cosmetic, no action.
   lifetime for freed data, against 1–3% on alloc-heavy work
 - `page_alloc.shuffle=1` — the kernel help calls the security gain incidental and
   warns of a cost on platforms without a memory-side cache, which this one lacks
-- Sysctl tightening (`dmesg_restrict=1`, `kptr_restrict=2`,
-  `kexec_load_disabled=1`) — `mirko` is in `adm`, so `journalctl -k` shows the
-  kernel log regardless; `kptr_restrict=1` already hides pointers from non-root;
-  kexec restrictions fall with lockdown (root reboots into anything without
-  Secure Boot) and would block `kdump-tools` from loading the crash kernel
+- Sysctl tightening (`dmesg_restrict=1`, `kptr_restrict=2`) — `mirko` is in
+  `adm`, so `journalctl -k` shows the kernel log regardless; `kptr_restrict=1`
+  already hides pointers from non-root
