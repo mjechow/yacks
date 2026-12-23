@@ -44,7 +44,7 @@ die() {
 }
 reset_kernel_src() {
   git -C "$SCRIPT_DIR/$KERNEL_SRC_DIR" reset --hard > /dev/null
-  git -C "$SCRIPT_DIR/$KERNEL_SRC_DIR" clean -dfx   > /dev/null
+  git -C "$SCRIPT_DIR/$KERNEL_SRC_DIR" clean -dfx > /dev/null
 }
 # Patches live in patches/, outside the kernel tree, so the reset above cannot
 # touch them; they are re-applied before every build. git apply leaves no commits,
@@ -73,7 +73,7 @@ apply_patches() {
 }
 usage() {
   printf "Yet Another Compile Kernel Script — a custom Linux kernel build system for\n"
-  _ver=$(git -C "$SCRIPT_DIR" describe --tags --abbrev=0 2>/dev/null || true)
+  _ver=$(git -C "$SCRIPT_DIR" describe --tags --abbrev=0 2> /dev/null || true)
   printf "Ubuntu / Linux Mint desktops.%s\n\n" "${_ver:+ Version $_ver}"
   printf "Usage: %s [OPTION]\n\n" "$(basename "$0")"
   printf "  -c, --clean      Archive debs to old/, reset kernel source\n"
@@ -89,7 +89,10 @@ case "${1:-}" in
   -p) set -- "--purge-old" ;;
   -h) set -- "--help" ;;
   --clean | --list | --purge-old | --help) ;;
-  --* | -* | ?*) printf "ERROR: Unknown option: %s\n\n" "${1}" >&2; usage >&2; exit 1 ;;
+  --* | -* | ?*)
+    printf "ERROR: Unknown option: %s\n\n" "${1}" >&2
+    usage >&2; exit 1
+    ;;
 esac
 
 # --- Help --------------------------------------------------------------------
@@ -100,7 +103,7 @@ fi
 # --- List installed kernels --------------------------------------------------
 if [[ "${1:-}" == "--list" ]]; then
   running="$(uname -r)"
-  { dpkg -l "linux-image-*" 2>/dev/null || true; } | awk '/^ii/{print $2}' | sort -V | while IFS= read -r pkg; do
+  { dpkg -l "linux-image-*" 2> /dev/null || true; } | awk '/^ii/{print $2}' | sort -V | while IFS= read -r pkg; do
     ver="${pkg#linux-image-}"
     if [[ "$ver" == "$running" ]]; then
       printf "  %s  (running)\n" "$pkg"
@@ -135,8 +138,8 @@ fi
 # --- Purge old kernels -------------------------------------------------------
 if [[ "${1:-}" == "--purge-old" ]]; then
   lb="$(whoami)-$(hostname -s)"
-  { dpkg -l "linux-image-*-${lb}*" 2>/dev/null || true; } | awk '/^ii/{print $2}' | sort -V | head -n -2 \
-    | sed -n 'p;s/linux-image-/linux-headers-/p' | xargs -r sudo apt-get purge -y
+  { dpkg -l "linux-image-*-${lb}*" 2> /dev/null || true; } | awk '/^ii/{print $2}' | sort -V | head -n -2 |
+    sed -n 'p;s/linux-image-/linux-headers-/p' | xargs -r sudo apt-get purge -y
   sudo apt-get autoremove -y && success "Done."; exit 0
 fi
 
@@ -252,8 +255,8 @@ info "Merging config fragments..."
 # Without -m, merge_config.sh runs alldefconfig and validates every value in the
 # merged file (Ubuntu base + fragments), producing thousands of irrelevant
 # warnings for options that don't exist in this kernel version.
-scripts/kconfig/merge_config.sh -m -Q .config "${FRAGMENT_FILES[@]}" \
-  || die "Config fragment merge failed!"
+scripts/kconfig/merge_config.sh -m -Q .config "${FRAGMENT_FILES[@]}" ||
+  die "Config fragment merge failed!"
 
 CONFIG_FILE="$SCRIPT_DIR/config-$KERNEL_VERSION-$LOCALVERSION"
 DIFF_FILE="$CONFIG_FILE.diff"
