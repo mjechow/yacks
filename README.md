@@ -41,22 +41,15 @@ No manual firmware installation is needed. The onboard NIC identifies as
 `RTL8125B, XID 641` and requests `rtl_nic/rtl8125b-2.fw`, which ships in the
 `linux-firmware` package.
 
-Every `update-initramfs` run nevertheless prints:
+`r8169` is a module (`CONFIG_R8169=m`) and loads its firmware from the root file
+system. Built in, `initramfs-tools` would add the firmware of every chip the
+driver supports to the initrd and warn about each file it does not find.
 
-```text
-W: Possible missing firmware /lib/firmware/rtl_nic/rtl8125cp-1.fw for built-in driver r8169
-```
-
-This is expected and needs no action. `r8169` declares 29 firmware files via
-`MODULE_FIRMWARE` — one per supported chip — and because `CONFIG_R8169=y` builds
-it in, `initramfs-tools` cannot resolve them as module dependencies and warns
-about every file it does not find. `rtl8125cp-1.fw` belongs to the RTL8125CP,
-a different chip; fetching it manually would be as pointless as it was for
-`rtl8125k-1.fw`, because this card never requests it. Before treating any such
-warning as a real gap, check the XID the driver reports:
+If a firmware warning does appear, check which chip the driver reports before
+treating it as a real gap:
 
 ```bash
-dmesg | grep r8169          # look for "RTL8125B, ..., XID 641"
+journalctl -k -g r8169      # look for "RTL8125B, ..., XID 641"
 ```
 
 ## Requirements
@@ -177,7 +170,7 @@ related options so only the relevant files need to change when hardware changes.
 <!-- pyml disable line-length -->
 | Fragment | Contents |
 | --- | --- |
-| `base.config` | Compiler/LTO, zstd, zswap, scheduling, preemption, timer, security, debug, module signing |
+| `base.config` | Compiler/LTO, zstd, zswap, scheduling, preemption, timer, security, debug, module signing; disables kexec and kdump |
 | `cpu-amd-zen4.config` | Ryzen 9 7950X3D: P-state, EDAC, SMBus, AES-NI, ACPI, PCIe, hardware monitoring |
 | `gpu-amd.config` | RX 9070 (RDNA 4): enables amdgpu with ROCm/KFD (`HSA_AMD`) and Vulkan compute |
 | `sound-usb.config` | The audio actually in use: USB only — the ALC4080 is wired to an internal USB port on X670E, not to the HDA bus |
