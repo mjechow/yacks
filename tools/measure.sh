@@ -8,8 +8,12 @@
 set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")" || exit 1
 
-[[ $EUID -eq 0 ]] || { echo "must run as root: sudo $0"; exit 1; }
-[[ -x ./knobbench ]] || { echo "knobbench missing - run 'make -C tools' as your normal user first"; exit 1; }
+[[ $EUID -eq 0 ]] || {
+  echo "must run as root: sudo $0"; exit 1
+}
+[[ -x ./knobbench ]] || {
+  echo "knobbench missing - run 'make -C tools' as your normal user first"; exit 1
+}
 
 PREEMPT=/sys/kernel/debug/sched/preempt
 GOV=/sys/devices/system/cpu/cpuidle/current_governor
@@ -41,7 +45,8 @@ for m in full lazy; do
     echo "  preempt=$m not settable - skipped"
     continue
   fi
-  echo "-- preempt=$m"; runs pingpong
+  echo "-- preempt=$m"
+  runs pingpong
 done
 
 echo
@@ -51,7 +56,8 @@ for g in menu teo; do
     echo "  governor=$g not settable - skipped"
     continue
   fi
-  echo "-- governor=$g"; runs idlewake
+  echo "-- governor=$g"
+  runs idlewake
 done
 
 echo
@@ -61,7 +67,8 @@ for t in madvise always; do
     echo "  thp=$t not settable - skipped"
     continue
   fi
-  echo "-- thp=$t"; runs tlb
+  echo "-- thp=$t"
+  runs tlb
 done
 
 echo
