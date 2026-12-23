@@ -1,5 +1,13 @@
 # Changelog
 
+## [5.12.0](https://github.com/mjechow/yacks/compare/5.11.0...5.12.0) (2026-12-23)
+
+
+### Features
+
+* **fragments:** build r8169 as module and drop kexec and kdump ([1a1d4e1](https://github.com/mjechow/yacks/commit/1a1d4e1fcf66683b0047a5268bca310ef13edf7e))
+* **fragments:** drop more absent hardware and pin dm-crypt for LUKS ([3414498](https://github.com/mjechow/yacks/commit/3414498c09a1782f6a0b8c2c3115c20cc52a7f65))
+
 ## [5.11.0](https://github.com/mjechow/yacks/compare/5.10.0...5.11.0) (2026-12-18)
 
 
