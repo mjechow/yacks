@@ -142,20 +142,20 @@ To reduce build time and kernel footprint, the following are disabled:
 | Wireless | WiFi stack, NFC, WiMAX, hamradio, CAN, ISDN |
 | Legacy buses | PCMCIA, FireWire, InfiniBand, parallel port, floppy |
 | Legacy storage | All PATA/IDE drivers; unused SATA add-in controllers (Promise, SIL, NV, VIA, ULI, MV…) |
-| NICs | ~60 unused vendors; enterprise cards (Chelsio, Broadcom bnx2x); ~30 legacy USB network adapters; DSA switch chips, WAN cards, cellular modems (WWAN), PoE controllers |
-| Storage HBAs | All SCSI HBA drivers (Fibre Channel, SAS, iSCSI); FCoE stack; Arcmsr, SYM53C8XX; SCSI target |
+| NICs | ~60 unused vendors; other Realtek PCI chips (8139, RTASE); VMware VMXNET3; enterprise cards (Chelsio, Broadcom bnx2x); ~30 legacy USB network adapters; DSA switch chips, WAN cards, cellular modems (WWAN), PoE controllers |
+| Storage HBAs | All SCSI HBA drivers (Fibre Channel, SAS, iSCSI), including LSI Fusion MPT; FCoE stack; Arcmsr, SYM53C8XX; SCSI target |
 | Filesystems | XFS, ReiserFS, JFS, NILFS2, EROFS, OCFS2, GFS2, Ceph, OrangeFS, AFS, 9P, Coda, HFS/HFS+, Minix, ROMFS, CRAMFS, UFS, NFS (client and server), ksmbd |
-| Network storage | NVMe/TCP, NVMe target |
+| Network storage | NVMe/TCP, NVMe target, Ceph RBD, ATA over Ethernet |
 | Protocols | IPX, X.25, DECnet, ATM, TIPC, DCCP, RDS, SCTP, L2TP, WireGuard, OpenVPN offload, PPTP and IPsec (VPN handled by Fritz!Box router), RxRPC, kernel TLS, KCM, vsock, MCTP, Phonet, LAPB, LLC2, IEEE 802.15.4, B.A.T.M.A.N., Open vSwitch, IPVS, ipset, legacy ebtables, 6LoWPAN; GSM mux, HDLC and SLIP line disciplines |
 | Virtualisation | Xen and Hyper-V guest support, vDPA, staging drivers |
 | Media | TV tuners, DVB, radio, SDR, IR remote controls, raw camera sensors — UVC webcam kept |
-| Input | Touchscreen, tablet/pen, the whole joystick/gamepad subsystem (`INPUT_JOYSTICK`, joydev, XInput) and the HID gamepad drivers (PlayStation, Steam, Sony, Nintendo, Microsoft, Thrustmaster, Saitek, …) plus Logitech force-feedback; laptop touchpad drivers (ALPS, Elan, Synaptics, Cypress, TrackPoint, FocalTech). `HID_LOGITECH` itself stays enabled — `HID_LOGITECH_DJ` (Logi Bolt receiver) depends on it |
+| Input | Touchscreen, tablet/pen, the whole joystick/gamepad subsystem (`INPUT_JOYSTICK`, joydev, XInput) and the HID gamepad drivers (PlayStation, Steam, Sony, Nintendo, Microsoft, Thrustmaster, Saitek, …) plus Logitech force-feedback; laptop touchpad drivers (ALPS, Elan, Synaptics, Cypress, TrackPoint, FocalTech). `HID_LOGITECH` itself stays enabled for Unifying and Lightspeed receivers (`HID_LOGITECH_DJ`); the Logi Bolt receiver runs on `hid-generic` and `hid-multitouch`. Laptop sensor hubs and touch controllers (Intel ISH and THC, AMD SFH) |
 | Crypto HW | Non-AMD accelerators: Intel QAT, Marvell/Cavium NITROX+ZIP, VIA Padlock, Atmel secure elements |
-| Platform | ChromeOS, Surface, Mellanox and Dell platform drivers; laptop PCIe card readers (Realtek, Alcor) |
+| Platform | ChromeOS, Surface, Mellanox, Dell and ThinkPad platform drivers; laptop PCIe card readers (Realtek, Alcor) |
 | Industrial / embedded | IIO (sensors), MTD (flash), I3C, GNSS/GPS, CXL, DCA, Greybus, COMEDI, HSI, SPI, PWM, serial device bus, small LCD panels, UIO, GPIB, IPMI |
 | Accessibility | Braille console, Speakup screen reader |
 | Sound | The whole HDA stack and all of ASoC (`SND_SOC`) — every audio device here is USB, so HDMI/DP display audio, Intel SOF/AVS and AMD ACP all go with one symbol. Drops sound modules from 629 to 105. PCI sound cards are off as well |
-| Storage | MMC/SD and Memory Stick — the card readers are USB mass storage |
+| Storage | MMC/SD and Memory Stick — the card readers are USB mass storage; UFS; Micron PCIe SSDs (mtip32xx) |
 | USB | Gadget mode (this PC acting as a USB device) |
 | Misc | Hardware watchdog, NTB, FPGA, PMBus sensors, gameport, in-kernel headers (`IKHEADERS`) |
 <!-- pyml enable line-length -->
@@ -164,6 +164,9 @@ Drivers for devices that are only plugged in now and then stay on, even when no
 module is loaded: printer, USB serial (Arduino, CH341, CP210x, FTDI), USB storage
 and phone tethering. Check these before removing a driver because `lsmod` does not
 list it.
+
+`DM_CRYPT` stays on although no volume is encrypted yet: the planned reinstall puts
+btrfs on LUKS2 and encrypts swap. LVM is not planned.
 
 ## Config Fragments
 
@@ -180,8 +183,8 @@ related options so only the relevant files need to change when hardware changes.
 | `sound-usb.config` | The audio actually in use: USB only — the ALC4080 is wired to an internal USB port on X670E, not to the HDA bus |
 | `sound-hdmi.config` | Display and APU audio switched off, for both GPUs; also the iGPU's entire kernel-config surface. Swap the negatives to re-enable HDMI/DP sound |
 | `network-realtek.config` | RTL8125 2.5GbE, Bluetooth; disables WiFi, all other NIC vendors, Fujitsu Extended Socket, legacy USB network adapters; BBR/FQ/Cake |
-| `storage.config` | NVMe, SATA, SCSI, filesystems; disables PATA, unused SATA controllers, exotic FS, NFS, ksmbd, NVMe/TCP, NVMe target, enterprise HBA/FCoE |
-| `hardware-desktop.config` | USB, HID, SD card readers, UVC webcam, watchdog off, no-AMD crypto accelerators; disables laptop touchpad drivers, PCIe card readers, Fujitsu laptop/tablet platform drivers |
+| `storage.config` | NVMe, SATA, SCSI, filesystems; device mapper with dm-crypt for LUKS; disables PATA, unused SATA controllers, exotic FS, NFS, ksmbd, NVMe/TCP, NVMe target, Ceph RBD, AoE, UFS, enterprise HBA/FCoE |
+| `hardware-desktop.config` | USB, HID, SD card readers, UVC webcam, watchdog off, no-AMD crypto accelerators; disables laptop touchpad drivers, sensor hubs, PCIe card readers, Fujitsu and ThinkPad platform drivers |
 | `hardening.config` | Hardening beyond the Ubuntu baseline: `BUG_ON_DATA_CORRUPTION`, `IO_STRICT_DEVMEM`, no slab merging, no vsyscall page; disables unused interfaces exposed to local users (kernel TLS, IPsec, RxRPC, AF_ALG AEAD/RNG, KCM, vsock) |
 <!-- pyml enable line-length -->
 
