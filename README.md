@@ -120,7 +120,9 @@ Additional commands:
 - **Network:** BBR congestion control, FQ/FQ_CODEL/CAKE qdisc
 - **I/O:** kernel default (`none`) for NVMe — no scheduler tuning needed
 - **Modules:** zstd compression
-- **Security:** AppArmor (Mint default), no SELinux
+- **Security:** AppArmor (Mint default); SELinux, Smack, TOMOYO and IPE off
+- **Stack unwinder:** ORC instead of the frame pointers in the Ubuntu base, see
+  decisions
 - **Debug:** All tracing, kprobes, BTF, DWARF, KASAN, etc. disabled
 
 ## Disabled Subsystems
@@ -139,11 +141,11 @@ To reduce build time and kernel footprint, the following are disabled:
 | Filesystems | XFS, ReiserFS, JFS, NILFS2, EROFS, OCFS2, GFS2, Ceph, OrangeFS, AFS, 9P, Coda, HFS/HFS+, Minix, ROMFS, CRAMFS, UFS, NFS (client and server), ksmbd |
 | Network storage | NVMe/TCP, NVMe target, Ceph RBD, ATA over Ethernet |
 | Protocols | IPX, X.25, DECnet, ATM, TIPC, DCCP, RDS, SCTP, L2TP, WireGuard, OpenVPN offload, PPTP and IPsec (VPN handled by Fritz!Box router), RxRPC, kernel TLS, KCM, vsock, MCTP, Phonet, LAPB, LLC2, IEEE 802.15.4, B.A.T.M.A.N., Open vSwitch, IPVS, ipset, legacy ebtables, 6LoWPAN; GSM mux, HDLC and SLIP line disciplines |
-| Virtualisation | Xen and Hyper-V guest support, vDPA, staging drivers |
+| Virtualisation | All guest support (`HYPERVISOR_GUEST`: KVM, Xen, Hyper-V, ACRN, Bhyve, Jailhouse), vDPA, staging drivers — KVM as a host stays on |
 | Media | TV tuners, DVB, radio, SDR, IR remote controls, raw camera sensors — UVC webcam kept |
 | Input | Touchscreen, tablet/pen, the whole joystick/gamepad subsystem (`INPUT_JOYSTICK`, joydev, XInput) and the HID gamepad drivers (PlayStation, Steam, Sony, Nintendo, Microsoft, Thrustmaster, Saitek, …) plus Logitech force-feedback; laptop touchpad drivers (ALPS, Elan, Synaptics, Cypress, TrackPoint, FocalTech). `HID_LOGITECH` itself stays enabled for Unifying and Lightspeed receivers (`HID_LOGITECH_DJ`); the Logi Bolt receiver runs on `hid-generic` and `hid-multitouch`. Laptop sensor hubs and touch controllers (Intel ISH and THC, AMD SFH) |
 | Crypto HW | Non-AMD accelerators: Intel QAT, Marvell/Cavium NITROX+ZIP, VIA Padlock, Atmel secure elements |
-| Platform | ChromeOS, Surface, Mellanox, Dell and ThinkPad platform drivers; laptop PCIe card readers (Realtek, Alcor) |
+| Platform | Intel IOMMU, NumaChip, NUMA balancing; ChromeOS, Surface, Mellanox, Dell and ThinkPad platform drivers; laptop PCIe card readers (Realtek, Alcor) |
 | Industrial / embedded | IIO (sensors), MTD (flash), I3C, GNSS/GPS, CXL, DCA, Greybus, COMEDI, HSI, SPI, PWM, serial device bus, small LCD panels, UIO, GPIB, IPMI |
 | Accessibility | Braille console, Speakup screen reader |
 | Sound | The whole HDA stack and all of ASoC (`SND_SOC`) — every audio device here is USB, so HDMI/DP display audio, Intel SOF/AVS and AMD ACP all go with one symbol. Drops sound modules from 629 to 105. PCI sound cards are off as well |
@@ -263,14 +265,15 @@ version bump.
 
 | sub-benchmark | unit | p50 | p90 | p99 | p999 | max |
 | --- | --- | --- | --- | --- | --- | --- |
-| `pingpong` | µs | 4.92 | 5.01 | 6.31 | 2439 | 2812 |
-| `idlewake` | µs | 83.3 | 339.7 | 369.7 | 526.9 | 629.9 |
-| `tlb` | ns/access | 77.44 | — | — | — | — |
-| `spread` | M ops/s | 1617 | — | — | — | — |
+| `pingpong` | µs | 4.45 | 4.51 | 5.77 | 2550 | 2808 |
+| `idlewake` | µs | 84.9 | 355.6 | 512.5 | 519.3 | 673.9 |
+| `tlb` | ns/access | 78.07 | — | — | — | — |
+| `spread` | M ops/s | 1592 | — | — | — | — |
 
-Kernel `7.2.3-mirko-mars-3`. `pingpong` is the median of five runs, p50 spread
-4.91–4.93 µs, and `spread` the median of five, 1599–1624 M ops/s with 99-100% of
-CPU samples on one LLC every time; `idlewake` and `tlb` are one run each. `tlb`
+Kernel `7.3.11-mirko-mars-4`, GCC 15.2. Every column is the median of five runs,
+except `tlb` with one run. `pingpong` p50 spread 4.43–4.46 µs, `spread`
+1536–1621 M ops/s with 99-100% of CPU samples on one LLC every time. The
+`idlewake` p50 is bimodal: the five runs gave 82.9–85.3 µs, a sixth 341 µs. `tlb`
 ran 50.0 M chase steps with `AnonHugePages` at 1 GiB — the whole working set went
 huge.
 
@@ -374,6 +377,15 @@ CI. A compile catches more in a file this size than `clang-tidy` would.
   `FUNCTION_TRACER=n` still yields `TRACING`, `TRACEPOINTS`, `EVENT_TRACING`,
   `BPF_EVENTS` and the `osnoise`/`timerlat` latency tracers at NOP-patched cost.
   DWARF carries no runtime cost at all — its debug sections are never loaded.
+- **Stack unwinder: ORC.** Frame pointers cost a prologue and epilogue in every
+  function call and take `RBP` away from the compiler; the Kconfig help puts that
+  at 5-10% of kernel performance. ORC moves the work into tables that are read
+  only when a trace is taken, 5.3 MB in vmlinux on 7.3.11. Stack traces and
+  `perf` kernel call graphs keep working. Measured on 7.3.11 together with the
+  removal of `LATENCYTOP`, `DEBUG_VFS`, `HYPERVISOR_GUEST`, `NUMA_BALANCING`, the
+  unused LSMs, `INTEL_IOMMU` and `X86_NUMACHIP`: `pingpong` p50 4.65 -> 4.45 us
+  (-4.3%), p99 6.11 -> 5.77 us, medians of five runs with no overlap in p50. The
+  share of each option is not separated.
 - **`SCHED_CLASS_EXT` (sched\_ext):** off, because the userspace half is missing.
   Mint 22.3 packages no `scx` schedulers, and without one the kernel keeps using
   EEVDF, so enabling it changes nothing on its own. It also pulls in a hard
@@ -447,8 +459,8 @@ CI. A compile catches more in a file this size than `clang-tidy` would.
   Cache size never enters the decision anyway: `task_cache_work()` picks the LLC
   with the highest accumulated occupancy, and the one capacity test,
   `exceed_llc_capacity()`, reads `mm->sc_stat.footprint`, which is only raised
-  from `task_numa_fault()` and stays zero on this single-node box with
-  `numa_balancing=0`.
+  from `task_numa_fault()` and stays zero on this single-node box, where
+  `NUMA_BALANCING` is off.
   Switchable at runtime via `/sys/kernel/debug/sched/llc_balancing/enabled` when
   compiled in, but there is no Kconfig or cmdline for the default, so off in the
   config is the only way to get it without a boot-time write.
@@ -464,6 +476,5 @@ CI. A compile catches more in a file this size than `clang-tidy` would.
 
 ## Roadmap
 
-Open items live in [todo.md](todo.md): upstreaming the PROM21 patch and the
-`SCHED_CACHE` misplacement investigation. It also lists the hardening options
-decided against.
+Open items live in [todo.md](todo.md): the `SCHED_CACHE` misplacement
+investigation. It also lists the hardening options decided against.
