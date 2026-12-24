@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.13.0](https://github.com/mjechow/yacks/compare/5.12.0...5.13.0) (2026-12-24)
+
+
+### Features
+
+* **fragments:** switch to the ORC unwinder and drop unused options ([e5ae067](https://github.com/mjechow/yacks/commit/e5ae0678e2ca93729afef5a7440ceafe2ec7a6a1))
+
 ## [5.12.0](https://github.com/mjechow/yacks/compare/5.11.0...5.12.0) (2026-12-23)
 
 
