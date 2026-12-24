@@ -24,14 +24,6 @@ merged, and every runtime knob was re-measured on it: `preempt=full`, cpuidle
 at 4, 6 or 8 threads against a ~220 ns per-switch cost (see README decisions).
 What the measurements turned up along the way:
 
-- [ ] Follow the PROM21 600-series patch v3 until it lands. Sent from the
-      `prom21-v3` branch in `linux/` (based on `usb/usb-next`, `git send-email`
-      via GMX), authorship kept with Stephen Horvath, carrying the
-      `Documentation/hwmon/prom21-xhci.rst` line the v2 review asked for and
-      `Cc: stable@vger.kernel.org # 7.2.x`. Answer review in the thread; a v4
-      starts from that branch. Once it reaches `linux-rolling-stable` the build
-      reports the patch as present — delete it then. Posting:
-      <https://patch.msgid.link/20261004002731.49927-1-mirko.jechow@gmx.de>
 - [ ] Find out where the `SCHED_CACHE` misplacement decision is made, then
       decide whether it is worth reporting. Reproducer: ten consecutive
       `tools/knobbench spread 24 8` runs with `llc_balancing/enabled=1` place
