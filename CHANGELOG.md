@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.13.1](https://github.com/mjechow/yacks/compare/5.13.0...5.13.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **build:** force the C locale so the fragment symbol check works ([e6f9621](https://github.com/mjechow/yacks/commit/e6f962145922f8483fe12629a892d777a1069558))
+
 ## [5.13.0](https://github.com/mjechow/yacks/compare/5.12.0...5.13.0) (2026-12-24)
 
 
