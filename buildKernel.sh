@@ -20,6 +20,7 @@ KERNEL_SRC_DIR="linux"
 BUILD_LOG_FILE="kernelBuild.log"
 LOCALVERSION="$(whoami)-$(hostname -s)${REV:+-$REV}"
 
+export LC_ALL=C # sort and comm of uutils disagree about the order in other locales
 ARCH="$(uname -m)"
 export ARCH
 export CCACHE_DIR="${SCRIPT_DIR}/ccache_kernel" # separate from the regular ccache
